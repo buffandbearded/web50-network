@@ -1,0 +1,20 @@
+{% extends "network/layout.html" %}
+
+{% block body %}
+    <h2>Register</h2>
+
+    {% if message %}
+        <div>{{ message }}</div>
+    {% endif %}
+
+    <form action="{% url 'register' %}" method="post">
+        {% csrf_token %}
+        <input autofocus class="form-control" autocomplete="off" type="text" name="username" placeholder="Username">
+        <input class="form-control" type="email" name="email" placeholder="Email Address">
+        <input class="form-control" type="password" name="password" placeholder="Password">
+        <input class="form-control" type="password" name="confirmation" placeholder="Confirm Password">
+        <input class="btn btn-primary" type="submit" value="Register">
+    </form>
+
+    <a href="{% url 'login' %}">Already have an account? Log in here.</a>
+{% endblock %}

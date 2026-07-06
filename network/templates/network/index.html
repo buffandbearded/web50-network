@@ -1,0 +1,55 @@
+{% extends "network/layout.html" %}
+{% load static %}
+
+{% block body %}
+    <div id="app">
+        {% if user.is_authenticated %}
+            <div id="new-post-container">
+                <h4>New Post</h4>
+                <form id="new-post-form">
+                    {% csrf_token %}
+                    <textarea id="new-post-content" class="form-control" placeholder="What's on your mind?" required></textarea>
+                    <input class="btn btn-primary mt-2" type="submit" value="Post">
+                </form>
+            </div>
+            <hr>
+        {% endif %}
+
+        <h4>All Posts</h4>
+        <div id="posts-container">
+            {% for post in posts %}
+                <div class="post" data-post-id="{{ post.id }}">
+                    <a href="{% url 'profile' post.user.username %}">{{ post.user.username }}</a>
+                    <p class="post-content">{{ post.content }}</p>
+                    <small class="post-timestamp">{{ post.timestamp }}</small>
+                    <div class="post-actions">
+                        <span class="like-count">{{ post.likes.count }}</span> likes
+                        {% if user.is_authenticated %}
+                            <button class="like-btn" data-post-id="{{ post.id }}">
+                                {% if user in post.likes.all %}Unlike{% else %}Like{% endif %}
+                            </button>
+                            {% if post.user == user %}
+                                <button class="edit-btn" data-post-id="{{ post.id }}">Edit</button>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <p>No posts yet.</p>
+            {% endfor %}
+        </div>
+
+        <div id="pagination-controls">
+            {% if posts.has_previous %}
+                <a href="?page={{ posts.previous_page_number }}">Previous</a>
+            {% endif %}
+            {% if posts.has_next %}
+                <a href="?page={{ posts.next_page_number }}">Next</a>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'network/index.js' %}"></script>
+{% endblock %}

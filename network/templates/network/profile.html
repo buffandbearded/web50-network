@@ -1,0 +1,58 @@
+{% extends "network/layout.html" %}
+{% load static %}
+
+{% block body %}
+    <div id="profile-header">
+        <h2>{{ profile_user.username }}</h2>
+        <p>
+            <span id="following-count">{{ following_count }}</span> Following
+            &middot;
+            <span id="followers-count">{{ followers_count }}</span> Followers
+        </p>
+
+        {% if user.is_authenticated and user != profile_user %}
+            <button id="follow-btn" data-username="{{ profile_user.username }}">
+                {% if is_following %}Unfollow{% else %}Follow{% endif %}
+            </button>
+        {% endif %}
+    </div>
+
+    <hr>
+
+    <h4>Posts</h4>
+    <div id="posts-container">
+        {% for post in posts %}
+            <div class="post" data-post-id="{{ post.id }}">
+                <a href="{% url 'profile' post.user.username %}">{{ post.user.username }}</a>
+                <p class="post-content">{{ post.content }}</p>
+                <small class="post-timestamp">{{ post.timestamp }}</small>
+                <div class="post-actions">
+                    <span class="like-count">{{ post.likes.count }}</span> likes
+                    {% if user.is_authenticated %}
+                        <button class="like-btn" data-post-id="{{ post.id }}">
+                            {% if user in post.likes.all %}Unlike{% else %}Like{% endif %}
+                        </button>
+                        {% if post.user == user %}
+                            <button class="edit-btn" data-post-id="{{ post.id }}">Edit</button>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <p>This user hasn't posted anything yet.</p>
+        {% endfor %}
+    </div>
+
+    <div id="pagination-controls">
+        {% if posts.has_previous %}
+            <a href="?page={{ posts.previous_page_number }}">Previous</a>
+        {% endif %}
+        {% if posts.has_next %}
+            <a href="?page={{ posts.next_page_number }}">Next</a>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'network/index.js' %}"></script>
+{% endblock %}
